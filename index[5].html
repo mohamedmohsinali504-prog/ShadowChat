@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShadowChat</title>
+<style>
+:root{--bg:#0b0b12;--panel:#12121d;--panel2:#191927;--line:#29293b;--text:#f4f2ff;--muted:#9998ad;--purple:#9b5cff;--purple2:#6d35d6;--bubble:#222235}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 Inter,system-ui,Segoe UI,sans-serif;height:100vh;overflow:hidden}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;color:inherit}.app{height:100vh;display:grid;grid-template-columns:270px 1fr}
+.sidebar{background:#10101a;border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
+.brand{padding:22px 20px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#c18aff,#6e31d7);display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 0 24px #8e4bff55}.brand b{font-size:19px;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.section{padding:18px 14px 8px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.2px}.plus{background:#242238;color:#cbaaff;border-radius:8px;width:25px;height:25px;font-size:18px}
+.group-list{padding:0 9px;overflow:auto}.admin-nav{margin:10px 9px 0;width:calc(100% - 18px);padding:10px 12px;border:1px solid #6843a0;border-radius:10px;background:linear-gradient(120deg,#2b1b45,#1d1830);color:#eadbff;font-weight:800;text-align:left}.admin-nav:hover{box-shadow:0 0 18px #9b5cff44}.group{width:100%;padding:11px 12px;display:flex;align-items:center;gap:11px;background:transparent;border-radius:10px;text-align:left;margin:2px 0;color:#c9c7d8}.group:hover,.group.active{background:#262039;color:white}.group.active{box-shadow:inset 3px 0 var(--purple)}.group-icon{width:34px;height:34px;border-radius:10px;background:#302448;display:grid;place-items:center;font-size:16px;flex:none}.group-name{font-weight:650}.group-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.arcade-label{padding:18px 14px 8px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.2px}.game-nav{margin:0 9px;padding:11px 12px;border-radius:10px;background:#1b1830;color:#e5d7ff;display:flex;align-items:center;gap:11px;text-align:left;width:calc(100% - 18px)}.game-nav:hover,.game-nav.active{background:#30234a;box-shadow:inset 3px 0 var(--purple)}.game-nav .game-icon{width:34px;height:34px;border-radius:10px;background:#382754;display:grid;place-items:center;font-size:17px;flex:none}.game-nav small{display:block;color:#aaa0c4;font-size:11px;margin-top:2px}
+.profile{margin-top:auto;padding:13px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}.avatar{width:37px;height:37px;border-radius:50%;background:linear-gradient(135deg,#9b5cff,#4a2a85);display:grid;place-items:center;font-weight:800;overflow:hidden;flex:none}.avatar img{width:100%;height:100%;object-fit:cover}.profile-info{min-width:0;flex:1}.profile-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-info small{color:var(--muted)}.icon-btn{background:transparent;color:var(--muted);padding:8px;border-radius:8px}.icon-btn:hover{background:#29263b;color:white}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(ellipse at 70% 0%,#21163a33,transparent 42%),var(--bg)}.topbar{height:74px;min-height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 25px;gap:13px}.top-icon{width:39px;height:39px;border-radius:12px;background:#29213b;display:grid;place-items:center;font-size:18px}.topbar h2{font-size:17px;margin:0}.topbar small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.group-edit-btn{margin-left:10px;flex:none}.stats-badge{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#211b31;border:1px solid #49365f;color:#e4d4ff;font-size:11px;font-weight:800;white-space:nowrap}.stats-badge strong{color:#fff}.points-badge{margin-left:auto;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:linear-gradient(120deg,#2b1b45,#1d2544);border:1px solid #65449a;color:#eadbff;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 0 18px #8b5cff22}.points-badge strong{font-size:14px;color:#fff}.top-actions{margin-left:auto;display:flex;gap:7px}
+.messages{flex:1;overflow:auto;padding:26px max(22px,calc((100% - 850px)/2));display:flex;flex-direction:column;gap:18px}.welcome{text-align:center;margin:35px auto 15px;max-width:430px}.welcome .big{font-size:40px}.welcome h2{margin:8px 0 5px}.welcome p{color:var(--muted);margin:0;font-size:13px}
+.announcement-message{align-self:center;width:min(100%,760px);padding:13px 16px;border:1px solid #8955d4;background:linear-gradient(110deg,#351d56,#24163b);border-radius:13px;box-shadow:0 0 22px #9b5cff22}.announcement-message b{color:#c99aff;margin-right:8px}.announcement-message p{margin:5px 0 0;color:#f4eaff;white-space:pre-wrap;overflow-wrap:anywhere}.announcement-message small{color:#bda5db;font-size:10px}.admin-grid{display:grid;gap:12px}.admin-card{padding:13px;border:1px solid #39304e;border-radius:12px;background:#171522}.admin-card h4{margin:0 0 9px;color:#e8d9ff}.admin-card input,.admin-card textarea{width:100%;background:#0d0d16;color:white;border:1px solid #39334d;border-radius:9px;padding:10px;margin:5px 0 9px;outline:none}.admin-card textarea{min-height:76px;resize:vertical}.admin-card button{margin-top:3px}.admin-status{font-size:11px;color:#bca7db;margin-top:7px;min-height:16px}.message{display:flex;gap:11px;max-width:760px;align-items:flex-start}.message.mine{align-self:flex-end;flex-direction:row-reverse}.msg-avatar{width:34px;height:34px;border-radius:50%;background:#34234f;display:grid;place-items:center;font-size:12px;font-weight:800;overflow:hidden;flex:none}.msg-avatar img{width:100%;height:100%;object-fit:cover}.msg-body{min-width:0}.msg-meta{font-size:11px;color:var(--muted);margin:0 0 5px 2px}.mine .msg-meta{text-align:right}.msg-meta strong{color:#ddd8f1;margin-right:7px}.bubble{background:var(--bubble);padding:10px 13px;border-radius:4px 14px 14px 14px;color:#efedf8;white-space:pre-wrap;overflow-wrap:anywhere}.mine .bubble{background:linear-gradient(135deg,#6534ad,#4a287e);border-radius:14px 4px 14px 14px}.delete{font-size:10px;color:#a9a3ba;background:transparent;margin:4px 0 0 5px;opacity:.65}.delete:hover{color:#ff8b9c;opacity:1}
+.composer-wrap{padding:12px 22px 20px;border-top:1px solid #252536;background:#0e0e17}.composer{max-width:900px;margin:auto;background:#191927;border:1px solid #343149;border-radius:15px;padding:9px;display:flex;align-items:flex-end;gap:8px}.composer textarea{flex:1;resize:none;max-height:130px;min-height:40px;background:transparent;color:white;border:0;outline:0;padding:10px 4px}.send{background:linear-gradient(135deg,#a86cff,#7138d0);border-radius:11px;padding:10px 16px;font-weight:750;box-shadow:0 5px 18px #7a3bdd44}.hint{text-align:center;color:#77758b;font-size:10px;margin-top:8px}
+.game-panel{flex:1;overflow:auto;padding:24px clamp(14px,3vw,36px) 35px}.game-wrap{max-width:1000px;margin:0 auto}.game-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}.game-heading h2{font-size:25px;margin:0 0 5px}.game-heading p{color:var(--muted);margin:0;font-size:13px}.demo-pill{background:#28213b;border:1px solid #49366d;color:#d9c3ff;border-radius:999px;padding:7px 11px;font-size:11px;white-space:nowrap}
+.game-card{background:linear-gradient(145deg,#171525,#11111b);border:1px solid #322c49;border-radius:19px;padding:clamp(16px,3vw,27px);box-shadow:0 16px 50px #0003}.game-intro{display:flex;align-items:center;gap:16px;margin-bottom:18px}.game-emblem{width:58px;height:58px;border-radius:17px;background:linear-gradient(135deg,#a86cff,#48238f);display:grid;place-items:center;font-size:29px;box-shadow:0 8px 25px #7c43d744;flex:none}.game-intro h3{margin:0 0 4px;font-size:19px}.game-intro p{margin:0;color:var(--muted);font-size:13px}.rule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}.rule{padding:12px;border-radius:12px;background:#1c1a2a;border:1px solid #2e2940}.rule b{display:block;font-size:14px;color:#e6d9ff;margin-bottom:3px}.rule span{display:block;font-size:11px;color:var(--muted)}
+.setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:17px}.game-field label{display:block;color:#b9b2cb;font-size:12px;margin-bottom:6px}.game-field input,.type-input{width:100%;background:#0d0d16;color:#fff;border:1px solid #39334d;border-radius:11px;padding:13px 14px;outline:none;min-width:0}.game-field input:focus,.type-input:focus{border-color:#9b5cff;box-shadow:0 0 0 3px #9b5cff22}.game-field input[readonly]{color:#c9b5ee;background:#151321}.primary-btn{background:linear-gradient(135deg,#a86cff,#7138d0);color:white;border-radius:11px;padding:12px 18px;font-weight:800;box-shadow:0 7px 20px #7a3bdd33}.primary-btn:disabled{opacity:.5;cursor:not-allowed}.secondary-btn{background:#29263a;color:#e7ddfa;border-radius:10px;padding:10px 14px}.setup-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}.small-note{color:#89839a;font-size:11px;line-height:1.5}.warning-note{margin-top:15px;padding:11px 13px;border:1px solid #51412a;background:#30271955;border-radius:10px;color:#d4bf91;font-size:11px;line-height:1.5}
+.score-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:18px}.score-box{background:#1d1a2b;border:1px solid #38304d;border-radius:14px;padding:13px;min-width:0}.score-box.right{text-align:right}.score-name{font-size:12px;color:#cfc5e4;overflow-wrap:anywhere}.score-num{font-size:28px;font-weight:900;line-height:1.1;margin-top:3px}.versus{color:#9f8cbd;font-weight:900;font-size:12px}.word-stage{text-align:center;padding:24px 12px 22px;background:radial-gradient(ellipse at center,#3c235e55,transparent 65%),#141320;border:1px solid #3c3155;border-radius:16px}.round-label{color:#b8a6d5;font-size:11px;letter-spacing:1.5px;font-weight:800}.target-word{font-size:clamp(25px,5vw,42px);font-weight:900;letter-spacing:1px;overflow-wrap:anywhere;margin:11px 0 6px;color:#fff;text-shadow:0 0 22px #a16cff66}.word-help{color:#9992ac;font-size:11px}.typing-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}.typing-lane{background:#1a1827;border:1px solid #352e49;border-radius:14px;padding:14px;min-width:0}.lane-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}.lane-head b{font-size:13px;overflow-wrap:anywhere}.lane-head span{font-size:10px;color:#ab9abf}.type-input{font-size:14px}.lane-feedback{min-height:18px;margin-top:7px;color:#9d95ad;font-size:10px}.lane-feedback.win{color:#9ee8bc}.game-status{margin-top:14px;min-height:20px;text-align:center;color:#c2addf;font-size:12px}.progress-track{height:7px;border-radius:99px;background:#292438;overflow:hidden;margin-top:14px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#8c55e8,#d5a5ff);transition:width .25s ease}.battle-actions{display:flex;justify-content:center;margin-top:15px}.result-panel{text-align:center;padding:30px 12px}.result-trophy{font-size:54px}.result-panel h3{font-size:25px;margin:8px 0}.result-panel p{color:#b9b0cb}.reward-box{max-width:520px;margin:18px auto;padding:16px;border-radius:14px;background:linear-gradient(120deg,#24143f,#17274a,#38204b);border:1px solid #8563c6}.reward-box b{display:block;color:#e6d8ff;font-size:16px;margin-bottom:5px}.reward-box span{font-size:12px;color:#c1b4dc}
+.overlay{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:18px;z-index:5}.overlay.show{display:grid}.modal{width:min(440px,100%);max-height:90vh;overflow:auto;background:#171723;border:1px solid #39344e;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0009}.modal h3{margin:0 0 16px}.field{display:block;margin:12px 0;color:#aaa6bd;font-size:12px}.field input{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;background:#0e0e17;border:1px solid #353348;color:white;outline:none}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.secondary{background:#29283a;padding:10px 14px;border-radius:10px}.primary{background:#8145d8;padding:10px 14px;border-radius:10px;font-weight:700}.emoji-pop{position:absolute;bottom:85px;left:24px;background:#222132;border:1px solid #39344e;border-radius:12px;padding:10px;display:none;grid-template-columns:repeat(6,34px);gap:4px;z-index:2}.emoji-pop.show{display:grid}.emoji-pop button{background:transparent;padding:6px;border-radius:6px;font-size:20px}.emoji-pop button:hover{background:#40335c}
+[hidden]{display:none!important}
+@media(max-width:760px){.app{grid-template-columns:76px 1fr}.brand{padding:17px 18px}.brand>div:last-child,.section span,.group-name,.group-sub,.profile-info,.profile .icon-btn,.game-nav>span:last-child,.arcade-label{display:none}.section{justify-content:center;padding:14px 0}.section .plus{display:block}.group{justify-content:center;padding:9px 0}.group-icon{width:42px;height:42px}.game-nav{justify-content:center;padding:9px 0}.game-nav .game-icon{width:42px;height:42px}.profile{justify-content:center;padding:12px 4px}.topbar{padding:0 13px;gap:8px}.points-badge{padding:7px 9px;font-size:10px}.points-badge strong{font-size:12px}.messages{padding:18px 12px}.composer-wrap{padding:10px}.top-actions .hide-mobile{display:none}.rule-grid{grid-template-columns:1fr}.game-heading{flex-direction:column}.demo-pill{white-space:normal}.setup-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.typing-grid{grid-template-columns:1fr}.score-row{gap:7px}.score-box{padding:10px}.score-num{font-size:23px}.game-panel{padding:16px 10px 25px}.game-intro{align-items:flex-start}.game-intro p{font-size:12px}.setup-actions{align-items:stretch;flex-direction:column}.setup-actions button{width:100%}}
+
+
+
+ radial-gradient(1px 1px at 7% 13%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 18% 72%,#d9d4ff 99%,transparent),radial-gradient(1px 1px at 31% 28%,#fff 99%,transparent),radial-gradient(2px 2px at 46% 81%,#c9d8ff 99%,transparent),radial-gradient(1px 1px at 62% 18%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 77% 57%,#e6d9ff 99%,transparent),radial-gradient(1px 1px at 91% 31%,#fff 99%,transparent),radial-gradient(1px 1px at 84% 88%,#fff 99%,transparent),radial-gradient(1px 1px at 53% 49%,#fff 99%,transparent),radial-gradient(1px 1px at 24% 45%,#b9caff 99%,transparent);
+ background-size:230px 190px,310px 270px,370px 330px,440px 390px,510px 460px,600px 520px,680px 590px,760px 660px,830px 730px,920px 800px;animation:starfieldFloat 95s linear infinite}
+ radial-gradient(ellipse at 24% 34%,#6826b955 0%,transparent 29%),radial-gradient(ellipse at 68% 25%,#214eaa55 0%,transparent 31%),radial-gradient(ellipse at 56% 72%,#a12e9950 0%,transparent 27%),radial-gradient(ellipse at 84% 78%,#3427a855 0%,transparent 30%),radial-gradient(ellipse at 39% 88%,#4b237955 0%,transparent 25%);animation:nebulaDrift 42s ease-in-out infinite alternate}
+@keyframes starfieldFloat{from{transform:translate3d(0,0,0)}to{transform:translate3d(-95px,65px,0)}}
+@keyframes nebulaDrift{0%{transform:translate3d(-2%,1%,0) rotate(-4deg) scale(1)}50%{transform:translate3d(2%,-2%,0) rotate(3deg) scale(1.08)}100%{transform:translate3d(-1%,2%,0) rotate(-2deg) scale(1.03)}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">S</div><div><b>ShadowChat</b><small>your space to talk</small></div></div>
+ <div class="section"><span>YOUR CHATS</span><button class="plus" id="addGroup" title="Create group">+</button></div>
+ <div class="group-list" id="groupList"></div>
+ 
+ <button class="admin-nav" id="adminBtn" type="button" hidden>👑 Admin Panel</button>
+ 
+ 
+ <div class="arcade-label">ARCADE</div>
+ <button class="game-nav" id="openGame" type="button"><span class="game-icon">⚡</span><span><b>Fast Type Battle</b><small>Race another player</small></span></button>
+ <div class="profile"><div class="avatar" id="sideAvatar">Y</div><div class="profile-info"><b id="sideName">You</b><small id="sideStatus">Online</small></div><button class="icon-btn" id="editProfile" title="Edit profile">⚙</button></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div class="top-icon" id="activeIcon">💬</div><div><h2 id="activeTitle">Chat</h2><small id="activeSub">A place to start talking</small></div><button class="icon-btn group-edit-btn" id="editGroup" type="button" title="Edit group name and icon" hidden>⚙</button><div class="stats-badge" title="Your ShadowChat level and coins">LVL <strong id="headerLevel">1</strong> · 🪙 <strong id="headerCoins">0</strong></div><div class="points-badge" title="Your Fast Type Battle points">⭐ <strong id="headerPoints">0</strong> points</div></header>
+ <section class="messages" id="messages"></section>
+ <section class="game-panel" id="gamePanel" hidden>
+  <div class="game-wrap">
+   <div class="game-heading"><div><h2>⚡ Fast Type Battle</h2><p>Two players. One word. First to 100 points wins.</p></div><span class="demo-pill">LOCAL TWO-PLAYER MODE · SAME DEVICE</span></div>
+   <div class="game-card">
+    <div id="setupPanel">
+     <div class="game-intro"><div class="game-emblem">⌨️</div><div><h3>Ready, set, type!</h3><p>Both players see the same word and race to type it first.</p></div></div>
+     <div class="rule-grid"><div class="rule"><b>🏁 +10 points</b><span>First correct typist wins each round.</span></div><div class="rule"><b>🔤 Longer words</b><span>Words are different and get trickier as you play.</span></div><div class="rule"><b>🏆 100 points</b><span>First player to reach 100 points wins.</span></div></div>
+     <div class="setup-grid"><div class="game-field"><label for="playerOneName">Player 1</label><input id="playerOneName" readonly></div><div class="game-field"><label for="playerTwoName">Player 2 name</label><input id="playerTwoName" maxlength="24" placeholder="Enter player 2 name" autocomplete="off"></div></div>
+     <div class="setup-actions"><span class="small-note">This version is a same-device game: both players use this screen and their own typing box.</span><button class="primary-btn" id="startBattle" type="button">Start battle ⚡</button></div>
+     <div class="warning-note">Online matches between people on different devices are not connected yet. ShadowChat needs a shared real-time backend for that. This local version lets you play and test the full scoring and reward system on one device.</div>
+    </div>
+    <div id="battlePanel" hidden>
+     <div class="score-row"><div class="score-box"><div class="score-name" id="scoreName1">Player 1</div><div class="score-num" id="score1">0</div></div><div class="versus">VS</div><div class="score-box right"><div class="score-name" id="scoreName2">Player 2</div><div class="score-num" id="score2">0</div></div></div>
+     <div class="word-stage"><div class="round-label" id="roundLabel">ROUND 1</div><div class="target-word" id="targetWord">CELEBRATION</div><div class="word-help">Type the word exactly as shown. First correct entry earns 10 points.</div></div>
+     <div class="typing-grid">
+      <div class="typing-lane"><div class="lane-head"><b id="laneName1">Player 1</b><span>PLAYER 1</span></div><input class="type-input" id="typeInput1" placeholder="Type the word..." autocomplete="off" autocapitalize="off" spellcheck="false"><div class="lane-feedback" id="feedback1" aria-live="polite">Ready when you are.</div></div>
+      <div class="typing-lane"><div class="lane-head"><b id="laneName2">Player 2</b><span>PLAYER 2</span></div><input class="type-input" id="typeInput2" placeholder="Type the word..." autocomplete="off" autocapitalize="off" spellcheck="false"><div class="lane-feedback" id="feedback2" aria-live="polite">Ready when you are.</div></div>
+     </div>
+     <div class="game-status" id="gameStatus" aria-live="polite">Good luck! The first correct word gets 10 points.</div>
+     <div class="progress-track"><div class="progress-fill" id="progress1"></div></div>
+     <div class="battle-actions"><button class="secondary-btn" id="endBattle" type="button">End match</button></div>
+    </div>
+    <div id="resultPanel" class="result-panel" hidden>
+     <div class="result-trophy">🏆</div><h3 id="winnerTitle">We have a winner!</h3><p id="winnerSummary"></p>
+     
+     <button class="primary-btn" id="playAgain" type="button">Play again ⚡</button>
+     <button class="secondary-btn" id="backToSetup" type="button">Change players</button>
+    </div>
+   </div>
+  </div>
+ </section>
+ <div class="composer-wrap" id="composerWrap"><div class="composer"><button class="icon-btn" id="emojiBtn" title="Add emoji">☺</button><textarea id="messageInput" rows="1" placeholder="Message Chat..."></textarea><button class="send" id="sendBtn">Send ➤</button></div><div class="hint">Enter to send · Shift + Enter for a new line</div></div>
+</main></div>
+<div class="emoji-pop" id="emojiPop"></div>
+<div class="overlay" id="modalOverlay"><div class="modal" id="modal"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://crfgxmgrzorbkzqanynn.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_uBKo4eSsV7OVA42UbjTLMw_FC_ZIJdR";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+const defaultState={user:{id:"user-"+Math.random().toString(36).slice(2)+Date.now(),name:"You",avatar:""},groups:[{id:"chat",name:"Chat",icon:"💬",messages:[]}],active:"chat",pointsProfiles:{}};
+let state;
+try{state=JSON.parse(localStorage.getItem("shadowchat_state"))||defaultState}catch{state=defaultState}
+if(!state.user)state.user={...defaultState.user};
+if(!state.user.id)state.user.id="user-"+Math.random().toString(36).slice(2)+Date.now();
+if(!Array.isArray(state.groups)||!state.groups.length)state.groups=[{id:"chat",name:"Chat",icon:"💬",messages:[]}];
+if(!state.pointsProfiles||typeof state.pointsProfiles!=="object")state.pointsProfiles={};
+state.groups.forEach(g=>{if(!Array.isArray(g.messages))g.messages=[];if(!g.creatorId)g.creatorId=state.user.id});
+let currentView="chat";
+let match=null;
+function save(){try{localStorage.setItem("shadowchat_state",JSON.stringify(state))}catch(e){console.warn("Could not save ShadowChat state",e)}}
+function initials(s){return (s||"?").trim().slice(0,2).toUpperCase()}
+function avatar(el,user){el.replaceChildren();if(user.avatar){const img=document.createElement("img");img.src=user.avatar;img.alt="";el.append(img)}else el.textContent=initials(user.name)}
+function activeGroup(){return state.groups.find(g=>g.id===state.active)||state.groups[0]}
+function canEditGroup(g=activeGroup()){return !!g&&g.creatorId===state.user.id}
+function editActiveGroup(){const g=activeGroup();if(!canEditGroup(g)){alert("Only the group creator can edit its name and icon.");return}openModal("Edit group",`<label class="field">Group name<input id="editGroupName" maxlength="28" value="${escapeHtml(g.name)}"></label><label class="field">Group icon<input id="editGroupIcon" maxlength="4" value="${escapeHtml(g.icon||"💬")}"></label><p class="small-note">Only the person who created this group can change these details.</p>`,()=>{const name=$("editGroupName").value.trim();if(!name){alert("Enter a group name.");return false}if(!canEditGroup(g)){alert("You are not allowed to edit this group.");return false}g.name=name;g.icon=$("editGroupIcon").value.trim()||"💬";save();render();return true})}
+function playerKey(name){return String(name||"").trim().toLowerCase()}
+function getPoints(name){return Number(state.pointsProfiles[playerKey(name)]||0)}
+function addPoints(name,amount){const key=playerKey(name);state.pointsProfiles[key]=getPoints(name)+amount;save();if(key===playerKey(state.user.name))$("headerPoints").textContent=state.pointsProfiles[key]}
+function renderGroups(){
+ $("groupList").replaceChildren();
+ state.groups.forEach(g=>{const b=document.createElement("button");b.className="group"+(g.id===state.active&&currentView==="chat"?" active":"");b.type="button";const icon=document.createElement("span");icon.className="group-icon";icon.textContent=g.icon||"💬";const wrap=document.createElement("span");const name=document.createElement("span");name.className="group-name";name.textContent=g.name;const sub=document.createElement("small");sub.className="group-sub";sub.textContent=g.messages.length+" messages";wrap.append(name,sub);b.append(icon,wrap);b.onclick=()=>{state.active=g.id;currentView="chat";save();render()};$("groupList").append(b)});
+ $("openGame").classList.toggle("active",currentView==="game");
+}
+function renderMessages(){
+ const g=activeGroup(),box=$("messages");box.replaceChildren();
+ cloudAnnouncements.forEach(a=>{const card=document.createElement('div');card.className='announcement-message';const head=document.createElement('div');const who=document.createElement('b');who.textContent=(a.author_name||'ShadowKing')+':';const time=document.createElement('small');time.textContent=' '+new Date(a.created_at).toLocaleString();head.append(who,time);const body=document.createElement('p');body.textContent=a.body;card.append(head,body);box.append(card)});
+ if(!g.messages.length&&!cloudAnnouncements.length){const welcome=document.createElement("div");welcome.className="welcome";welcome.innerHTML=`<div class="big">${escapeHtml(g.icon||"💬")}</div><h2>Welcome to ${escapeHtml(g.name)}</h2><p>This is the beginning of this chat. Send the first message and get the conversation started.</p>`;box.append(welcome)}
+ g.messages.forEach(m=>{const row=document.createElement("div");row.className="message"+(m.mine?" mine":"");const av=document.createElement("div");av.className="msg-avatar";avatar(av,m.user||{name:"?",avatar:""});const body=document.createElement("div");body.className="msg-body";const meta=document.createElement("div");meta.className="msg-meta";const strong=document.createElement("span");strong.textContent=(m.user&&m.user.name)||"Unknown";meta.append(strong);meta.append(document.createTextNode(m.time||""));const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=m.text;body.append(meta,bubble);if(m.mine){const del=document.createElement("button");del.className="delete";del.type="button";del.textContent="Delete";del.onclick=()=>{const group=activeGroup();group.messages=group.messages.filter(x=>x.id!==m.id);save();renderMessages();renderGroups()};body.append(del)}row.append(av,body);box.append(row)});
+ box.scrollTop=box.scrollHeight;
+}
+function render(){
+ const g=activeGroup();avatar($("sideAvatar"),state.user);$("headerPoints").textContent=getPoints(state.user.name);$("sideName").textContent=state.user.name;$("sideStatus").textContent="Online";renderGroups();$("editGroup").hidden=currentView!=="chat"||!canEditGroup(g);
+ const game=currentView==="game";$("messages").hidden=game;$("gamePanel").hidden=!game;$("composerWrap").hidden=game;
+  if(game){$("activeIcon").textContent="⚡";$("activeTitle").textContent="Fast Type Battle";$("activeSub").textContent="First to 100 points";$("playerOneName").value=state.user.name||"Player 1";renderGamePanels()}
+  else{$("activeIcon").textContent=g.icon||"💬";$("activeTitle").textContent=g.name;$("activeSub").textContent=`${g.messages.length} messages`;$("messageInput").placeholder=`Message ${g.name}...`;renderMessages()}
+}
+$("addGroup").onclick=()=>{openModal("Create a chat group",`<label class="field">Group name<input id="newGroupName" maxlength="28" placeholder="e.g. Gaming"></label><label class="field">Choose an icon<input id="newGroupIcon" maxlength="4" value="💬"></label><p class="small-note">You will be the creator and the only person allowed to edit this group name and icon.</p>`,()=>{const name=$("newGroupName").value.trim();if(!name){alert("Enter a group name.");return false}const g={id:"g"+Date.now(),name,icon:$("newGroupIcon").value.trim()||"💬",creatorId:state.user.id,messages:[]};state.groups.push(g);state.active=g.id;currentView="chat";save();render();return true})};
+$("editGroup").onclick=editActiveGroup;
+const emojis=["😀","😂","🥹","😍","😎","😭","🔥","💜","❤️","👍","👑","🎮","🎉","✨","💀","🤝","🙌","😴"];
+$("emojiPop").innerHTML=emojis.map(e=>`<button type="button">${e}</button>`).join("");$("emojiBtn").onclick=()=>$("emojiPop").classList.toggle("show");$("emojiPop").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("messageInput").value+=""+b.textContent;$("messageInput").focus()});
+
+// Fast Type Battle: local two-player mode. Shared-device multiplayer only until a realtime backend is connected.
+const wordBank=[
+ "adventure","basketball","celebration","championship","watermelon","electricity","playground","imagination","knowledge","extraordinary",
+ "transformation","responsibility","communication","independence","competition","helicopter","laboratory","photography","destination","spectacular",
+ "unbelievable","environment","telescope","mountain","notebook","pineapple","sunshine","vacation","discovery","crocodile",
+ "brilliant","footballer","beautiful","wonderful","different","challenge","knowledge","fantastic","equipment",
+ "strawberry","chocolate","volleyball","motorcycle","astronaut","microphone","technology","dictionary","controller","playstation",
+ "butterflies","celebrate","important","excitingly","everything","calculator","happiness","creativity","waterfall","remembering",
+ "successful","generation","mysterious","admirable","community","exploring","incredible","superpower","rainforest",
+ "skateboard","tournament","powerful","lightning","colourful","classroom","transport","wonderland","mechanical","chocolatey"
+];
+function openGame(){currentView="game";$("gamePanel").hidden=false;$("messages").hidden=true;$("composerWrap").hidden=true;render()}
+$("openGame").onclick=openGame;
+function showGamePanel(panel){$("setupPanel").hidden=panel!=="setup";$("battlePanel").hidden=panel!=="battle";$("resultPanel").hidden=panel!=="result"}
+function renderGamePanels(){if(!match){showGamePanel("setup");return}if(match.finished){showGamePanel("result");return}showGamePanel("battle");updateScoreboard()}
+function startBattle(){
+ const p1=(state.user.name||"Player 1").trim(),p2=$("playerTwoName").value.trim();
+ if(!p2){alert("Enter Player 2's name first.");$("playerTwoName").focus();return}
+ if(p1.toLowerCase()===p2.toLowerCase()){alert("Choose two different player names.");return}
+ match={players:[p1,p2],scores:[0,0],used:[],round:0,word:"",roundLocked:false,finished:false};
+ renderGamePanels();nextWord();
+}
+function pickWord(){
+ const targetLength=Math.min(15,8+Math.floor(match.round/2));
+ let candidates=wordBank.filter(w=>!match.used.includes(w)&&w.length>=targetLength&&w.length<=Math.min(15,targetLength+2));
+ if(!candidates.length)candidates=wordBank.filter(w=>!match.used.includes(w));
+ if(!candidates.length){match.used=[];candidates=wordBank.slice()}
+ return candidates[Math.floor(Math.random()*candidates.length)];
+}
+function nextWord(){
+ if(!match||match.finished)return;
+ if(match.scores.some(s=>s>=100)){finishMatch();return}
+ match.round++;match.word=pickWord();match.used.push(match.word);match.roundLocked=false;
+ $("roundLabel").textContent="ROUND "+match.round;$("targetWord").textContent=match.word.toUpperCase();
+ [1,2].forEach(n=>{$("typeInput"+n).value="";$ ("typeInput"+n).disabled=false;$("feedback"+n).textContent="Ready when you are.";$("feedback"+n).classList.remove("win")});
+ $("gameStatus").textContent="Type the word exactly as shown. First correct entry earns 10 points.";
+ updateScoreboard();
+}
+function updateScoreboard(){
+ if(!match)return;$("scoreName1").textContent=match.players[0];$("scoreName2").textContent=match.players[1];$("laneName1").textContent=match.players[0];$("laneName2").textContent=match.players[1];$("score1").textContent=match.scores[0];$("score2").textContent=match.scores[1];
+ $("progress1").style.width=Math.min(100,Math.max(...match.scores))+"%";
+}
+function checkTypedWord(playerIndex){
+ if(!match||match.finished||match.roundLocked)return;
+ const input=$("typeInput"+(playerIndex+1));
+ if(input.value.trim().toLowerCase()!==match.word.toLowerCase())return;
+ match.roundLocked=true;match.scores[playerIndex]+=10;addPoints(match.players[playerIndex],10);
+ const winner=match.players[playerIndex];
+ [1,2].forEach(n=>$("typeInput"+n).disabled=true);
+ $("feedback"+(playerIndex+1)).textContent="✓ Correct! +10 points";$("feedback"+(playerIndex+1)).classList.add("win");
+ const other=playerIndex===0?2:1;$("feedback"+other).textContent="Round won by "+winner+".";
+ $("gameStatus").textContent="🏁 "+winner+" won the round and earned 10 points!";updateScoreboard();
+ window.setTimeout(()=>{if(match&&match.scores[playerIndex]>=100)finishMatch();else nextWord()},850);
+}
+function finishMatch(){
+ if(!match)return;match.finished=true;const winnerIndex=match.scores[0]>=100?0:1;const winner=match.players[winnerIndex];
+ save();
+ $("winnerTitle").textContent="🏆 "+winner+" wins!";$("winnerSummary").textContent=winner+" reached 100 points first. Final score: "+match.scores[0]+" – "+match.scores[1]+".";
+ showGamePanel("result");render();showGamePanel("result");
+}
+$("startBattle").onclick=startBattle;
+$("typeInput1").addEventListener("input",()=>checkTypedWord(0));$("typeInput2").addEventListener("input",()=>checkTypedWord(1));
+[1,2].forEach(n=>$("typeInput"+n).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkTypedWord(n-1)}}));
+$("endBattle").onclick=()=>{if(confirm("End this match? Current scores will be saved.")){match=null;renderGamePanels()}};
+$("playAgain").onclick=()=>{if(match){const p1=match.players[0],p2=match.players[1];$("playerTwoName").value=p2;match=null;$("playerOneName").value=state.user.name||p1;renderGamePanels()}};
+$("backToSetup").onclick=()=>{match=null;renderGamePanels()};
+
+
+// SHADOWCHAT CLOUD SERVICES (Supabase)
+let cloudReady=false, cloudUser=null, cloudChannel=null;
+let isShadowAdmin=false, cloudAnnouncements=[];
+let myCloudStats={level:1,coins:0};
+const cloudStatus=(msg)=>{const el=$("sideStatus");if(el)el.textContent=msg};
+async function checkShadowAdmin(){
+ if(!cloudReady||!cloudUser)return false;
+ const {data,error}=await sb.from('sc_admins').select('user_id').eq('user_id',cloudUser.id).maybeSingle();
+ if(error){console.warn('Admin check:',error.message);isShadowAdmin=false}else isShadowAdmin=!!data;
+ $('adminBtn').hidden=!isShadowAdmin;
+ return isShadowAdmin;
+}
+async function loadMyStats(){
+ if(!cloudReady||!cloudUser)return;
+ const {data,error}=await sb.from('sc_user_stats').select('level,coins').eq('user_id',cloudUser.id).maybeSingle();
+ if(error){console.warn('Stats:',error.message);return}
+ myCloudStats={level:Number(data?.level||1),coins:Number(data?.coins||0)};
+ $('headerLevel').textContent=myCloudStats.level;$('headerCoins').textContent=myCloudStats.coins;
+}
+async function loadAnnouncements(){
+ if(!cloudReady)return;
+ const {data,error}=await sb.from('sc_announcements').select('id,author_name,body,created_at').order('created_at',{ascending:true}).limit(100);
+ if(error){console.warn('Announcements:',error.message);return}
+ cloudAnnouncements=data||[];
+ if(currentView==='chat')renderMessages();
+}
+function openAdminPanel(){
+ if(!isShadowAdmin){alert('Admin access is not enabled for this account.');return}
+ $('modal').innerHTML=`<h3>👑 ShadowChat Admin Panel</h3><div class="admin-grid">
+ <div class="admin-card"><h4>📢 Publish announcement</h4><textarea id="adminAnnouncement" maxlength="500" placeholder="Write your announcement..."></textarea><button class="primary" id="publishAnnouncement" type="button">Publish announcement</button><div class="admin-status" id="announcementStatus"></div></div>
+ <div class="admin-card"><h4>⭐ Give coins and set level</h4><label class="field">Exact ShadowChat username<input id="adminTargetName" maxlength="40" placeholder="Enter username"></label><label class="field">Coins to add<input id="adminCoins" type="number" min="0" max="100000000" value="0"></label><label class="field">New level<input id="adminLevel" type="number" min="1" max="1000000" value="1"></label><button class="primary" id="applyUserStats" type="button">Apply to user</button><div class="admin-status" id="statsStatus"></div></div>
+ </div><div class="modal-actions"><button class="secondary" id="closeAdmin" type="button">Close</button></div>`;
+ $('modalOverlay').classList.add('show');$('closeAdmin').onclick=closeModal;
+ $('publishAnnouncement').onclick=async()=>{const body=$('adminAnnouncement').value.trim(),status=$('announcementStatus');if(!body){status.textContent='Write an announcement first.';return}status.textContent='Publishing…';const {error}=await sb.from('sc_announcements').insert({author_id:cloudUser.id,author_name:'ShadowKing',body});if(error){status.textContent='Could not publish: '+error.message;return}$('adminAnnouncement').value='';status.textContent='Announcement published.';await loadAnnouncements()};
+ $('applyUserStats').onclick=async()=>{const name=$('adminTargetName').value.trim(),coins=Number($('adminCoins').value),level=Number($('adminLevel').value),status=$('statsStatus');if(!name){status.textContent='Enter a username.';return}if(!Number.isSafeInteger(coins)||coins<0||coins>100000000||!Number.isSafeInteger(level)||level<1||level>1000000){status.textContent='Enter valid coin and level values.';return}status.textContent='Finding user…';const {data:profiles,error:findErr}=await sb.from('sc_profiles').select('id,display_name').ilike('display_name',name).limit(3);if(findErr){status.textContent='Search failed: '+findErr.message;return}const matches=(profiles||[]).filter(x=>x.display_name.toLowerCase()===name.toLowerCase());if(matches.length!==1){status.textContent=matches.length?'More than one account has that username.':'No exact username found.';return}const target=matches[0];status.textContent='Updating '+target.display_name+'…';const {data:old,error:readErr}=await sb.from('sc_user_stats').select('coins,level').eq('user_id',target.id).maybeSingle();if(readErr){status.textContent='Could not read stats: '+readErr.message;return}const nextCoins=Number(old?.coins||0)+coins;const {error:writeErr}=await sb.from('sc_user_stats').upsert({user_id:target.id,coins:nextCoins,level,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(writeErr){status.textContent='Update failed: '+writeErr.message;return}status.textContent=`Updated ${target.display_name}: +${coins} coins; level ${level}.`};
+}
+$('adminBtn').onclick=openAdminPanel;
+
+async function cloudInit(){
+ try{
+  let {data:{session},error}=await sb.auth.getSession(); if(error)throw error;
+  if(!session){const signed=await sb.auth.signInAnonymously();if(signed.error)throw signed.error;session=signed.data.session;}
+  cloudUser=session.user; const oldLocalId=state.user.id; state.user.id=cloudUser.id; state.groups.forEach(g=>{if(g.creatorId===oldLocalId)g.creatorId=cloudUser.id;}); state.groups.forEach(g=>(g.messages||[]).forEach(m=>{if(m.user&&m.user.id===oldLocalId)m.user.id=cloudUser.id;})); save();
+  const {error:profileErr}=await sb.from('sc_profiles').upsert({id:cloudUser.id,display_name:state.user.name||'You',avatar_url:state.user.avatar||null,updated_at:new Date().toISOString()},{onConflict:'id'});
+  if(profileErr)throw profileErr;
+  cloudReady=true;cloudStatus('Connected');
+  await checkShadowAdmin();
+  await loadMyStats();
+  await loadAnnouncements();
+  if(cloudChannel)sb.removeChannel(cloudChannel);
+  cloudChannel=sb.channel('shadowchat-'+cloudUser.id)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'sc_announcements'},()=>loadAnnouncements())
+   .on('postgres_changes',{event:'*',schema:'public',table:'sc_user_stats',filter:'user_id=eq.'+cloudUser.id},()=>loadMyStats())
+   .subscribe();
+ }catch(e){console.warn('ShadowChat cloud is unavailable:',e);cloudReady=false;cloudStatus('Offline');}
+}
+// Keep profile names synced to the cloud after edits.
+const originalEditProfile=$("editProfile").onclick;
+$("editProfile").onclick=()=>{
+ openModal('Edit your profile',`<label class="field">Display name<input id="profileName" maxlength="24" value="${escapeHtml(state.user.name)}"></label><label class="field">Profile picture<input id="profilePic" type="file" accept="image/*"></label>`,()=>{
+  const name=$("profileName").value.trim();if(!name){alert('Please enter a name.');return false}state.user.name=name;
+  const f=$("profilePic").files[0];const finish=async()=>{save();render();if(cloudReady){const {error}=await sb.from('sc_profiles').upsert({id:cloudUser.id,display_name:name,avatar_url:state.user.avatar||null,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)alert('Profile saved locally but cloud update failed: '+error.message)}};
+  if(f){const reader=new FileReader();reader.onload=()=>{state.user.avatar=reader.result;finish()};reader.readAsDataURL(f)}else finish();return true
+ });
+};
+// Start anonymous cloud identity; this gives each browser a stable authenticated account.
+cloudInit();
+
+render();
+save();
+</script>
+</body>
+</html>
