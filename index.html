@@ -42,7 +42,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;border:0;color:inherit}
  <div class="profile"><div class="avatar" id="sideAvatar">Y</div><div class="profile-info"><b id="sideName">You</b><small id="sideStatus">Online</small></div><button class="icon-btn" id="editProfile" title="Edit profile">⚙</button></div>
 </aside>
 <main class="main">
- <header class="topbar"><div class="top-icon" id="activeIcon">💬</div><div><h2 id="activeTitle">Chat</h2><small id="activeSub">A place to start talking</small></div><div class="points-badge" title="Your Fast Type Battle points">⭐ <strong id="headerPoints">0</strong> points</div></header>
+ <header class="topbar"><div class="top-icon" id="activeIcon">💬</div><div><h2 id="activeTitle">Chat</h2><small id="activeSub">A place to start talking</small></div><div class="points-badge" title="Your Fast Type Battle points">⭐ <strong id="headerPoints">0</strong> points</div><div class="top-actions"><button class="icon-btn" id="groupSettings" title="Edit group name and icon" type="button" hidden>⚙</button></div></header>
  <section class="messages" id="messages"></section>
  <section class="game-panel" id="gamePanel" hidden>
   <div class="game-wrap">
@@ -89,7 +89,7 @@ if(!Array.isArray(state.groups)||!state.groups.length)state.groups=[{id:"chat",n
 if(!state.galaxyProfiles||typeof state.galaxyProfiles!=="object")state.galaxyProfiles={};
 if(!state.pointsProfiles||typeof state.pointsProfiles!=="object")state.pointsProfiles={};
 if(typeof state.user.galaxyEnabled!=="boolean")state.user.galaxyEnabled=false;
-state.groups.forEach(g=>{if(!Array.isArray(g.messages))g.messages=[]});
+state.groups.forEach(g=>{if(!Array.isArray(g.messages))g.messages=[];if(g.id!=="chat"&&!g.createdBy)g.createdBy=String(state.user.name||"You").trim().toLowerCase()});
 let currentView="chat";
 let match=null;
 function save(){try{localStorage.setItem("shadowchat_state",JSON.stringify(state))}catch(e){console.warn("Could not save ShadowChat state",e)}}
@@ -112,7 +112,7 @@ function renderMessages(){
  box.scrollTop=box.scrollHeight;
 }
 function render(){
- const g=activeGroup();avatar($("sideAvatar"),state.user);$("headerPoints").textContent=getPoints(state.user.name);$("sideName").textContent=state.user.name;$("sideStatus").textContent=isGalaxyUnlocked(state.user.name)&&state.user.galaxyEnabled?"🌌 Galaxy Chat ON":"Online";renderGroups();
+ const g=activeGroup();const settings=$("groupSettings");if(settings)settings.hidden=!(currentView==="chat"&&g.id!=="chat"&&g.createdBy===playerKey(state.user.name));avatar($("sideAvatar"),state.user);$("headerPoints").textContent=getPoints(state.user.name);$("sideName").textContent=state.user.name;$("sideStatus").textContent=isGalaxyUnlocked(state.user.name)&&state.user.galaxyEnabled?"🌌 Galaxy Chat ON":"Online";renderGroups();
  const game=currentView==="game";$("messages").hidden=game;$("gamePanel").hidden=!game;$("composerWrap").hidden=game;
  if(game){$("activeIcon").textContent="⚡";$("activeTitle").textContent="Fast Type Battle";$("activeSub").textContent="Race a friend · First to 100 points";$("playerOneName").value=state.user.name||"Player 1";renderGamePanels()}
  else{$("activeIcon").textContent=g.icon||"💬";$("activeTitle").textContent=g.name;$("activeSub").textContent=`${g.messages.length} messages`;$("messageInput").placeholder=`Message ${g.name}...`;renderMessages()}
@@ -133,8 +133,8 @@ $("editProfile").onclick=()=>{
   save();render();return true
  });
 };
-$("addGroup").onclick=()=>{openModal("Create a chat group",`<label class="field">Group name<input id="newGroupName" maxlength="28" placeholder="e.g. Gaming Friends"></label><label class="field">Choose an icon<input id="newGroupIcon" maxlength="4" value="💬"></label><p class="small-note">Choose carefully: group names and icons cannot be changed after creation.</p>`,()=>{const name=$("newGroupName").value.trim();if(!name){alert("Enter a group name.");return false}const g={id:"g"+Date.now(),name,icon:$("newGroupIcon").value.trim()||"💬",messages:[]};state.groups.push(g);state.active=g.id;currentView="chat";save();render();return true})};
-// Group names and icons are fixed after creation; there is no edit control.
+$("addGroup").onclick=()=>{openModal("Create a chat group",`<label class="field">Group name<input id="newGroupName" maxlength="28" placeholder="e.g. Gaming Friends"></label><label class="field">Choose an icon<input id="newGroupIcon" maxlength="4" value="💬"></label><p class="small-note">Only you, as the group creator, can edit this group name and icon.</p>`,()=>{const name=$("newGroupName").value.trim();if(!name){alert("Enter a group name.");return false}const g={id:"g"+Date.now(),name,icon:$("newGroupIcon").value.trim()||"💬",createdBy:playerKey(state.user.name),messages:[]};state.groups.push(g);state.active=g.id;currentView="chat";save();render();return true})};
+$("groupSettings").onclick=()=>{const g=activeGroup();if(!g||g.id==="chat"||g.createdBy!==playerKey(state.user.name)){alert("Only the group creator can edit this group.");return}openModal("Edit group",`<label class="field">Group name<input id="editGroupName" maxlength="28" value="${escapeHtml(g.name)}"></label><label class="field">Group icon<input id="editGroupIcon" maxlength="4" value="${escapeHtml(g.icon||"💬")}"></label><p class="small-note">Only the creator can change these details.</p>`,()=>{const name=$("editGroupName").value.trim();if(!name){alert("Enter a group name.");return false}g.name=name;g.icon=$("editGroupIcon").value.trim()||"💬";save();render();return true})};
 const emojis=["😀","😂","🥹","😍","😎","😭","🔥","💜","❤️","👍","👑","🎮","🎉","✨","💀","🤝","🙌","😴"];
 $("emojiPop").innerHTML=emojis.map(e=>`<button type="button">${e}</button>`).join("");$("emojiBtn").onclick=()=>$("emojiPop").classList.toggle("show");$("emojiPop").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("messageInput").value+=""+b.textContent;$("messageInput").focus()});
 
