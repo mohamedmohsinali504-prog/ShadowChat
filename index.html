@@ -139,7 +139,7 @@ $("emojiPop").innerHTML=emojis.map(e=>`<button type="button">${e}</button>`).joi
 
 // Fast Type Battle: local two-player mode. Shared-device multiplayer only until a realtime backend is connected.
 const wordBank=[
- "adventure","basketball","celebration","championship","watermelon","electricity","playground","imagination","friendship","extraordinary",
+ "adventure","basketball","celebration","championship","watermelon","electricity","playground","imagination","knowledge","extraordinary",
  "transformation","responsibility","communication","independence","competition","helicopter","laboratory","photography","destination","spectacular",
  "unbelievable","environment","telescope","mountain","notebook","pineapple","sunshine","vacation","discovery","crocodile",
  "brilliant","footballer","beautiful","wonderful","different","challenge","knowledge","fantastic","equipment",
@@ -254,7 +254,6 @@ async function cloudInit(){
   await checkShadowAdmin();
   await loadMyStats();
   await loadAnnouncements();
-  await cloudRefresh();
   if(cloudChannel)sb.removeChannel(cloudChannel);
   cloudChannel=sb.channel('shadowchat-'+cloudUser.id)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'sc_announcements'},()=>loadAnnouncements())
